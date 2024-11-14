@@ -1,6 +1,10 @@
 /* (C)2024 */
-import java.util.Collections;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 /* (C)2024 */
 public class Challenges {
@@ -20,9 +24,13 @@ public class Challenges {
     ***** */
 
     public String readableTime(Integer seconds) {
-        // YOUR CODE HERE...
-        return "";
+        long h = TimeUnit.SECONDS.toHours(seconds);
+        long m = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.HOURS.toMinutes(h);
+        long s = seconds - TimeUnit.HOURS.toSeconds(h) - TimeUnit.MINUTES.toSeconds(m);
+
+        return String.format("%02d:%02d:%02d", h, m, s);
     }
+
     ;
 
     /* *****
@@ -44,9 +52,22 @@ public class Challenges {
 
     public String[] circularArray(int index) {
         String[] COUNTRY_NAMES = {"Germany", "Norway", "Island", "Japan", "Israel"};
-        // YOUR CODE HERE...
+
+        index = index % COUNTRY_NAMES.length;
+
+        String[] tempArray = new String[COUNTRY_NAMES.length];
+
+        int numberOfElementsToCopy = COUNTRY_NAMES.length - index;
+
+        // for example: if I copy 4 elements that means, based on the index position of arrays,
+        // the 4th position will be available because position 0, 1, 2 and 3 are used since I copied 4 elements
+        System.arraycopy(COUNTRY_NAMES, index, tempArray, 0, numberOfElementsToCopy);
+        System.arraycopy(COUNTRY_NAMES, 0, tempArray, numberOfElementsToCopy, COUNTRY_NAMES.length - numberOfElementsToCopy);
+
+        COUNTRY_NAMES = tempArray.clone();
         return COUNTRY_NAMES;
     }
+
     ;
 
     /* *****
@@ -70,9 +91,19 @@ public class Challenges {
     ***** */
 
     public String ownPower(int number, int lastDigits) {
-        // YOUR CODE HERE...
-        return "";
+        BigInteger powResult = BigInteger.ZERO;
+
+        for (int i = 1; i <= number; i++) {
+            BigInteger powNumber = new BigInteger(String.valueOf(i)).pow(i);
+
+            powResult = powResult.add(powNumber);
+        }
+
+        String result = String.valueOf(powResult);
+
+        return result.substring(result.length() - lastDigits);
     }
+
     ;
 
     /* *****
@@ -93,8 +124,21 @@ public class Challenges {
     ***** */
 
     public Integer digitSum(int n) {
-        // YOUR CODE HERE...
-        return 1;
+        BigInteger totalFactorial = BigInteger.ONE;
+
+        for (int i = n; i >= 1; i--) {
+            totalFactorial = totalFactorial.multiply(BigInteger.valueOf(i));
+        }
+
+        char[] digits = String.valueOf(totalFactorial).toCharArray();
+
+        BigDecimal sum = BigDecimal.ZERO;
+
+        for (char c : digits) {
+            sum = sum.add(new BigDecimal(String.valueOf(c)));
+        }
+
+        return sum.intValue();
     }
 
     /**
@@ -104,11 +148,19 @@ public class Challenges {
      * H = 72, the sum of H 72 and 33 gives 105 which ascii value is i;
      * The function must return the string encoded using the encryption function below.
      *
-     * @param ascivalues  hand, player2 hand
+     * @param ascivalues hand, player2 hand
      */
     public String decrypt(List<Integer> ascivalues) {
-        // YOUR CODE HERE...
-        return "";
+        int number = 0;
+
+        StringBuilder result = new StringBuilder();
+
+        for (Integer num : ascivalues) {
+            number += num;
+            result.append((char) number);
+        }
+
+        return result.toString();
     }
 
     /**
@@ -118,10 +170,18 @@ public class Challenges {
      * // H = 72, the difference between the H and e is 29
      * The function must return an array of integer ascii values.
      *
-     * @param text  hand, player2 hand
+     * @param text hand, player2 hand
      */
     public List<Integer> encrypt(String text) {
-        // YOUR CODE HERE...
-        return Collections.emptyList();
+        char[] chars = text.toCharArray();
+        int value = 0;
+        List<Integer> result = new ArrayList<>();
+
+        for (char c : chars) {
+            result.add(((int) c) - value);
+            value = c;
+        }
+
+        return result;
     }
 }
