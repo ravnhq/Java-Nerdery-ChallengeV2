@@ -1,10 +1,13 @@
 /* (C)2024 */
 
 import mocks.CallCostObject;
+import mocks.CallSummary;
 import mocks.CardWinner;
 import mocks.TotalSummary;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ChallengeStream {
 
@@ -22,9 +25,27 @@ public class ChallengeStream {
      * @param player1 hand, player2 hand
      */
     public CardWinner calculateWinningHand(List<Integer> player1, List<Integer> player2) {
-        // YOUR CODE HERE...
+        var player1Hand = player1.stream()
+                .sorted(Comparator.comparing((Integer i) -> i).reversed())
+                .distinct()
+                .limit(2)
+                .map(Object::toString)
+                .collect(Collectors.joining(""));
 
-        return new CardWinner();
+        var player2Hand = player2.stream()
+                .sorted(Comparator.comparing((Integer i) -> i).reversed())
+                .distinct()
+                .limit(2)
+                .map(Object::toString)
+                .collect(Collectors.joining(""));
+
+        int player1Total = Integer.parseInt(player1Hand);
+        int player2Total = Integer.parseInt(player2Hand);
+
+        return new CardWinner(
+                player1Total == player2Total ? "TIE" : player1Total > player2Total ? "P1" : "P2",
+                Math.max(player1Total, player2Total)
+        );
     }
 
     /**
@@ -46,6 +67,48 @@ public class ChallengeStream {
      */
     public TotalSummary calculateCost(List<CallCostObject> costObjectList) {
         // YOUR CODE HERE...
-        return new TotalSummary();
+        var mainStream = costObjectList.stream()
+                .filter(
+                        call -> call.getType().equals("International")
+                                || call.getType().equals("National")
+                                || call.getType().equals("Local")
+                )
+                .collect(Collectors.groupingBy(CallCostObject::getType));
+
+
+        var callSummary = mainStream.values().stream().flatMap(
+                list -> list.stream().map(
+                        callCostObject -> {
+                            int extraMinutes = 0;
+                            int duration = callCostObject.getDuration();
+                            if (duration > 3 && !callCostObject.getType().equals("Local")) {
+                                extraMinutes = duration - 3;
+                                duration = 3;
+                            }
+
+                            double totalCost = switch (callCostObject.getType()) {
+                                case "International" ->
+                                        Double.parseDouble(String.format("%.2f", (duration * 7.56) + (extraMinutes * 3.03)));
+                                case "National" ->
+                                        Double.parseDouble(String.format("%.2f", (duration * 1.20) + (extraMinutes * 0.48)));
+                                case "Local" -> Double.parseDouble(String.format("%.2f", (duration * 0.2)));
+                                default -> 0D;
+                            };
+
+                            return new CallSummary(
+                                    callCostObject,
+                                    totalCost
+                            );
+                        }
+                )
+        ).toList();
+
+        return new TotalSummary(
+                callSummary,
+                callSummary.size(),
+                callSummary.stream()
+                        .mapToDouble(CallSummary::getTotalCost)
+                        .sum()
+        );
     }
 }
