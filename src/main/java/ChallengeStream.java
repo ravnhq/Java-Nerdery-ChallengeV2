@@ -1,13 +1,13 @@
 /* (C)2024 */
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import mocks.CallCostObject;
 import mocks.CallSummary;
 import mocks.CardWinner;
 import mocks.TotalSummary;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class ChallengeStream {
 
@@ -27,14 +27,12 @@ public class ChallengeStream {
     public CardWinner calculateWinningHand(List<Integer> player1, List<Integer> player2) {
         var player1Hand = player1.stream()
                 .sorted(Comparator.comparing((Integer i) -> i).reversed())
-                .distinct()
                 .limit(2)
                 .map(Object::toString)
                 .collect(Collectors.joining(""));
 
         var player2Hand = player2.stream()
                 .sorted(Comparator.comparing((Integer i) -> i).reversed())
-                .distinct()
                 .limit(2)
                 .map(Object::toString)
                 .collect(Collectors.joining(""));
@@ -66,49 +64,50 @@ public class ChallengeStream {
      * @returns {CallsResponse}  - Processed information
      */
     public TotalSummary calculateCost(List<CallCostObject> costObjectList) {
-        // YOUR CODE HERE...
-        var mainStream = costObjectList.stream()
+        var costObjectListStream = costObjectList.stream()
                 .filter(
                         call -> call.getType().equals("International")
                                 || call.getType().equals("National")
                                 || call.getType().equals("Local")
                 )
-                .collect(Collectors.groupingBy(CallCostObject::getType));
-
-
-        var callSummary = mainStream.values().stream().flatMap(
-                list -> list.stream().map(
-                        callCostObject -> {
-                            int extraMinutes = 0;
-                            int duration = callCostObject.getDuration();
-                            if (duration > 3 && !callCostObject.getType().equals("Local")) {
-                                extraMinutes = duration - 3;
-                                duration = 3;
-                            }
-
-                            double totalCost = switch (callCostObject.getType()) {
-                                case "International" ->
-                                        Double.parseDouble(String.format("%.2f", (duration * 7.56) + (extraMinutes * 3.03)));
-                                case "National" ->
-                                        Double.parseDouble(String.format("%.2f", (duration * 1.20) + (extraMinutes * 0.48)));
-                                case "Local" -> Double.parseDouble(String.format("%.2f", (duration * 0.2)));
-                                default -> 0D;
-                            };
-
-                            return new CallSummary(
-                                    callCostObject,
-                                    totalCost
-                            );
-                        }
-                )
-        ).toList();
+                .map(callCostObject -> new CallSummary(
+                        callCostObject,
+                        Double.parseDouble(String.format("%.2f", calculateTotalCost(callCostObject.getType(), callCostObject.getDuration())))
+                ))
+                .toList();
 
         return new TotalSummary(
-                callSummary,
-                callSummary.size(),
-                callSummary.stream()
+                costObjectListStream,
+                costObjectListStream.size(),
+                costObjectListStream.stream()
                         .mapToDouble(CallSummary::getTotalCost)
                         .sum()
         );
+    }
+
+    public Double calculateTotalCost(String type, int duration) {
+        int extraMinutes = 0;
+        double chargeFirstThreeMinutes = 0, charPerExtraMinutes = 0;
+
+        if (duration > 3 && !type.equals("Local")) {
+            extraMinutes = duration - 3;
+            duration = 3;
+        }
+
+        switch (type) {
+            case "International":
+                chargeFirstThreeMinutes = 7.56;
+                charPerExtraMinutes = 3.03;
+                break;
+            case "National":
+                chargeFirstThreeMinutes = 1.20;
+                charPerExtraMinutes = 0.48;
+                break;
+            case "Local":
+                chargeFirstThreeMinutes = 0.2;
+                break;
+        }
+
+        return (duration * chargeFirstThreeMinutes) + (charPerExtraMinutes == 0 ? 0.0 : (extraMinutes * charPerExtraMinutes));
     }
 }
