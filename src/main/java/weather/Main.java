@@ -36,7 +36,7 @@ public class Main {
      * - Atmospheric pressure: 12.34
      * - …
      */
-    
+
     public static void main(String[] args) {
         ObjectMapper objectMapper = createObjectMapper();
         TypeReference<List<WeatherDataDTO>> typeReferenceListWeatherDataDTO = new TypeReference<>() {
@@ -73,7 +73,7 @@ public class Main {
     }
 
     public static void statisticsOfRecordsPerDay(List<WeatherDataDTO> records) {
-        var idk = records.stream()
+        var streamMapGroupedByDay = records.stream()
                 .collect(Collectors.groupingBy(
                         o -> o.time().toLocalDate()
                 ))
@@ -96,7 +96,7 @@ public class Main {
                     return result;
                 });
 
-        idk.forEach((k) ->
+        streamMapGroupedByDay.forEach((k) ->
                 k.forEach((l, v) -> {
                     System.out.println("\n" + toUpperCamelCase(l.getDayOfWeek()) + " " + DateTimeFormatter.ofPattern("yyyy-MM-dd").format(l));
                     v.forEach((o, p) -> {
