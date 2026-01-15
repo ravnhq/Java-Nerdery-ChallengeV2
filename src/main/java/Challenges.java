@@ -1,5 +1,6 @@
 /* (C)2024 */
-import java.util.Collections;
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
 /* (C)2024 */
@@ -20,10 +21,16 @@ public class Challenges {
     ***** */
 
     public String readableTime(Integer seconds) {
-        // YOUR CODE HERE...
-        return "";
+
+
+        Integer minutes = seconds / 60;
+        Integer hours = minutes / 60;
+        Integer remainingMinutes = minutes % 60;
+        Integer remainingSeconds = seconds % 60;
+        return String.format("%02d:%02d:%02d", hours, remainingMinutes, remainingSeconds);
+
+
     }
-    ;
 
     /* *****
     Challenge 2
@@ -44,8 +51,16 @@ public class Challenges {
 
     public String[] circularArray(int index) {
         String[] COUNTRY_NAMES = {"Germany", "Norway", "Island", "Japan", "Israel"};
-        // YOUR CODE HERE...
-        return COUNTRY_NAMES;
+        int length = COUNTRY_NAMES.length;
+
+        index = index % length;
+
+        String[] result = new String[length];
+
+        System.arraycopy(COUNTRY_NAMES, index, result, 0, length - index);
+        System.arraycopy(COUNTRY_NAMES, 0, result, length - index, index);
+
+        return result;
     }
     ;
 
@@ -68,10 +83,22 @@ public class Challenges {
     because 1^1 + 2^2 + 3^3 + 4^4 + 5^5 + 6^6 + 7^7 + 8^8 + 9^9 + 10^10 = 10405071317
     The last 3 digits for the sum of powers from 1 to 10 is "317"
     ***** */
-
     public String ownPower(int number, int lastDigits) {
-        // YOUR CODE HERE...
-        return "";
+
+        BigInteger poweredNumber = BigInteger.ZERO;
+        BigInteger mod = BigInteger.TEN.pow(lastDigits);
+
+        for (int i = 1; i <= number; i++) {
+            poweredNumber = poweredNumber.add(
+                    BigInteger.valueOf(i).modPow(BigInteger.valueOf(i), mod)
+            );
+        }
+
+        String s = poweredNumber.mod(mod).toString();
+        s = String.format("%0"+ lastDigits + "d", new BigInteger(s));
+        return s;
+
+
     }
     ;
 
@@ -93,8 +120,26 @@ public class Challenges {
     ***** */
 
     public Integer digitSum(int n) {
-        // YOUR CODE HERE...
-        return 1;
+
+        BigInteger factorial = factorialFunctionBigInteger(n);
+        int digitSum = 0;
+
+        while (factorial.compareTo(BigInteger.ZERO) > 0) {
+            digitSum += factorial.mod(BigInteger.TEN).intValue();
+            factorial = factorial.divide(BigInteger.TEN);
+        }
+
+        return digitSum;
+    }
+    public BigInteger factorialFunctionBigInteger(int n) {
+        BigInteger factorialResult = BigInteger.ONE;
+
+        while (n > 1) {
+            factorialResult = factorialResult.multiply(BigInteger.valueOf(n));
+            n--;
+        }
+
+        return factorialResult;
     }
 
     /**
@@ -107,8 +152,22 @@ public class Challenges {
      * @param ascivalues  hand, player2 hand
      */
     public String decrypt(List<Integer> ascivalues) {
-        // YOUR CODE HERE...
-        return "";
+        if (ascivalues == null || ascivalues.isEmpty()) {
+            return "";
+        }
+        String arrayDecrypted = "";
+        int lastSum = ascivalues.getFirst();
+        for(int i = 0; i<ascivalues.size();i++)
+        {
+            if(i == 0){
+                arrayDecrypted+= (char) lastSum;
+            }
+            else {
+                lastSum = ascivalues.get(i) + lastSum;
+                arrayDecrypted += (char) lastSum;
+            }
+        }
+        return arrayDecrypted;
     }
 
     /**
@@ -121,7 +180,23 @@ public class Challenges {
      * @param text  hand, player2 hand
      */
     public List<Integer> encrypt(String text) {
-        // YOUR CODE HERE...
-        return Collections.emptyList();
+
+        List<Integer> encryptedList = new ArrayList<>();
+        int lastSubstraction;
+
+        for(int i = 0; i < text.length(); i++)
+        {
+
+            if(i == 0){
+                encryptedList.add((int)(text.charAt(i)));
+            }
+            else {
+                lastSubstraction = (int)(text.charAt(i)) - (int)(text.charAt(i-1));
+
+                encryptedList.add((int)(lastSubstraction));
+            }
+        }
+
+        return encryptedList;
     }
 }
