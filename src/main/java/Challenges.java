@@ -1,5 +1,7 @@
 /* (C)2024 */
-import java.util.Collections;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
 /* (C)2024 */
@@ -21,9 +23,15 @@ public class Challenges {
 
     public String readableTime(Integer seconds) {
         // YOUR CODE HERE...
-        return "";
+        // For this, firstly I get the number of hours from the seconds dividing it by 3600
+        Integer hours = seconds / 3600;
+        seconds %= 3600;
+        // So, the rest after the division must belong to the minutes or seconds section, for get the number of minutes apply the same operation but now dividing by 60
+        Integer minutes = seconds / 60;
+        seconds %= 60;
+        // At the end, the rest after both operations belongs to the number of seconds.
+        return String.format("%02d:%02d:%02d", hours, minutes, seconds);
     }
-    ;
 
     /* *****
     Challenge 2
@@ -44,11 +52,17 @@ public class Challenges {
 
     public String[] circularArray(int index) {
         String[] COUNTRY_NAMES = {"Germany", "Norway", "Island", "Japan", "Israel"};
-        // YOUR CODE HERE...
+        index %= COUNTRY_NAMES.length;
+        String[] auxilaryList = new String[COUNTRY_NAMES.length];
+        System.arraycopy(COUNTRY_NAMES, 0, auxilaryList, 0, 5);
+        /*
+         * For this challenge, I use the index argument as an offset between two pointers.
+         * The first one (in AUX_LIST), will init in the index position while the second (in COUNTRY_NAMES) will init in position 0.
+         * For manage the overflow in the first pointer, I use the modular operator to simulate the circular road.
+         * */
+        for (int i = 0; i < COUNTRY_NAMES.length; i++) COUNTRY_NAMES[i] = auxilaryList[(i + index) % COUNTRY_NAMES.length];
         return COUNTRY_NAMES;
     }
-    ;
-
     /* *****
     Challenge 3
 
@@ -70,10 +84,21 @@ public class Challenges {
     ***** */
 
     public String ownPower(int number, int lastDigits) {
-        // YOUR CODE HERE...
-        return "";
+        /* 
+            One 'critical' observation for this problem is that for a number value up to 15 is already a huge value.
+            That not fits on Long limits (until around 10^18)
+            So for this, I decided to use the BigInteger class instead.
+        */
+        BigInteger digits = BigInteger.TEN.pow(lastDigits);
+        BigInteger accumulator = BigInteger.ZERO;
+        for (int i = 1; i <= number; i++) {
+            BigInteger adds = BigInteger.valueOf(i).modPow(BigInteger.valueOf(i), digits);
+            accumulator = accumulator.add(adds).mod(digits);
+        }
+        StringBuilder result = new StringBuilder(accumulator.toString());
+        while (result.length() < lastDigits) result.insert(0, '0');
+        return result.toString();
     }
-    ;
 
     /* *****
     Challenge 4
@@ -93,8 +118,13 @@ public class Challenges {
     ***** */
 
     public Integer digitSum(int n) {
-        // YOUR CODE HERE...
-        return 1;
+        // As the previous challenge, here the function will work with big values also.
+        BigInteger accumulator = BigInteger.ONE;
+        for (int i = 1; i <= n; i++) accumulator = accumulator.multiply(BigInteger.valueOf(i));
+        return accumulator.toString()
+                .chars()
+                .map(Character::getNumericValue)
+                .sum();
     }
 
     /**
@@ -104,11 +134,17 @@ public class Challenges {
      * H = 72, the sum of H 72 and 33 gives 105 which ascii value is i;
      * The function must return the string encoded using the encryption function below.
      *
-     * @param ascivalues  hand, player2 hand
+     * @param ascivalues hand, player2 hand
      */
     public String decrypt(List<Integer> ascivalues) {
-        // YOUR CODE HERE...
-        return "";
+        // As the statement says, each value depends on directly from the previous value, so for manage that, I use an auxiliary variable called 'accumulator'
+        StringBuilder result = new StringBuilder();
+        int accumulator = 0;
+        for (Integer i : ascivalues) {
+            accumulator += i;
+            result.append((char) accumulator); // Here, 'accumulator' is cast as a char, for its respective ASCII value
+        }
+        return result.toString();
     }
 
     /**
@@ -118,10 +154,17 @@ public class Challenges {
      * // H = 72, the difference between the H and e is 29
      * The function must return an array of integer ascii values.
      *
-     * @param text  hand, player2 hand
+     * @param text hand, player2 hand
      */
     public List<Integer> encrypt(String text) {
-        // YOUR CODE HERE...
-        return Collections.emptyList();
+        List<Integer> result = new ArrayList<>();
+        // The idea is similar to the last one but for this I do not accumulate the sum, only store the last ASCII value for the next use.
+        int prev = 0;
+        for (int i = 0; i < text.length(); i++) {
+            int val = text.charAt(i); // Declaring 'val' in this scope, automatically cast the ASCII value to int.
+            result.add(val - prev);
+            prev = val;
+        }
+        return result;
     }
 }
